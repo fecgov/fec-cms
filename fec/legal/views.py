@@ -1514,9 +1514,13 @@ def legal_doc_search_regulations(request):
             'ao_number': f'AO {ao_number}',
             'mur_number': f'MUR #{mur_number}',
         }
+        label = labels[search_mode]
+        citation_document = citation_lookup.get('document') if citation_lookup else None
+        if citation_document and citation_document.get('name'):
+            label += f" - {citation_document['name']}"
         filter_tags.append({
             'category': search_mode,
-            'label': labels[search_mode],
+            'label': label,
             'remove_url': (
                 f"{reverse('legal-search-regulations')}"
                 '?search_type=regulations#results-regulations'

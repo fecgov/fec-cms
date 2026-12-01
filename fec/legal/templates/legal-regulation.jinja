@@ -14,14 +14,6 @@
     <div class="message message--error" role="alert">
       <p>{{ regulations_api_error }}</p>
     </div>
-  {% elif historical_only %}
-    <div class="message message--info" role="status">
-      {% if reserved_label %}
-        <p>This section is reserved in the current eCFR and has no regulatory text. Historical and related legal records are shown below and under FEC historical E&amp;J records and citation changes.</p>
-      {% else %}
-        <p>This section does not have current eCFR text. Historical and related legal records are shown below and under FEC historical E&amp;J records and citation changes.</p>
-      {% endif %}
-    </div>
   {% endif %}
 {% endblock %}
 
@@ -81,15 +73,27 @@
 <div class="legal-regulation">
   <div class="row legal-regulation__layout">
     <div class="main__content">
-      <header class="legal-regulation__section-heading">
-        {% include 'partials/legal-regulation-breadcrumbs.jinja' %}
-        {% if not regulation and reserved_label %}
-          <h2>{{ reserved_label }}</h2>
-        {% endif %}
-      </header>
+      {% if not regulation %}
+        <header class="legal-regulation__section-heading">
+          {% include 'partials/legal-regulation-breadcrumbs.jinja' %}
+          {% if reserved_label %}
+            <h2>{{ reserved_label }}</h2>
+          {% endif %}
+          {% if historical_only and not regulations_api_error %}
+            <div class="message message--info" role="status">
+              {% if reserved_label %}
+                <p>This section is reserved in the current eCFR and has no regulatory text. Historical and related legal records are shown below and under FEC historical E&amp;J records and citation changes.</p>
+              {% else %}
+                <p>This section does not have current eCFR text. Historical and related legal records are shown below and under FEC historical E&amp;J records and citation changes.</p>
+              {% endif %}
+            </div>
+          {% endif %}
+        </header>
+      {% endif %}
       {% if regulation or reserved_label %}
         <section class="content__section">
           {% if regulation %}
+            {% include 'partials/legal-regulation-breadcrumbs.jinja' %}
             <div class="rich-text">
               <h2 class="legal-regulation__text-heading" id="regulation-{{ section }}" tabindex="-1"><span class="legal-regulation__text">{{ regulation.heading|safe }}</span></h2>
               {% for block in regulation.body %}
