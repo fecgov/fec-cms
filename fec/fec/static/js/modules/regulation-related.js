@@ -2,7 +2,7 @@ export default function loadRegulationRelated(container) {
   const label = container.dataset.regulationRelatedLabel;
   const fallback = container.querySelector('a').cloneNode(true);
   container.setAttribute('aria-busy', 'true');
-  container.textContent = 'Loading ' + label + '...';
+  container.textContent = 'Loading ' + label + '…';
 
   return fetch(container.dataset.regulationRelatedUrl)
     .then(response => {

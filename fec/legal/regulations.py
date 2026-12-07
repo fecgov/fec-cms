@@ -366,7 +366,7 @@ def format_ecfr_breadcrumbs(structure, node_type, identifier, return_context=Non
         label = f'{ancestor_type.title()} {ancestor_id}'
         # Keep the full Part heading and the current page's title.
         if (ancestor_type == 'part' or node is path[-1]) and node.get('label_description'):
-            label += f" — {node['label_description']}"
+            label += f"—{node['label_description']}"
         url = (
             browse_url if ancestor_type == 'chapter'
             else append_return_context(

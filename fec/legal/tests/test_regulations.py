@@ -433,7 +433,7 @@ def test_hierarchy_back_link(ecfr):
     assert b'/legal/search/regulations/?page=2' in response.content
     assert b'/legal/regulations/100.7/?return_to=regulations-search&amp;page=2' in response.content
     current = BeautifulSoup(response.content, 'html.parser').select_one('.breadcrumbs--regulation [aria-current]')
-    assert current.get_text(strip=True) == 'Part 100 — Definitions (52 U.S.C. 30101)'
+    assert current.get_text(strip=True) == 'Part 100—Definitions (52 U.S.C. 30101)'
 
 
 def test_section_breadcrumbs_preserve_search_and_identify_current_page(ecfr):
@@ -468,7 +468,7 @@ def test_breadcrumbs_scope_repeated_subpart_identifiers_to_part(structure):
         ],
     }]
     trail = regulations.format_ecfr_breadcrumbs(structure, 'subpart', 'A', part='100')
-    assert trail[-2]['label'] == 'Part 100 — Definitions (52 U.S.C. 30101)'
+    assert trail[-2]['label'] == 'Part 100—Definitions (52 U.S.C. 30101)'
     assert trail[-2]['url'] == '/legal/regulations/part/100/'
     assert trail[-1] == {'label': 'Subpart A', 'url': None}
 

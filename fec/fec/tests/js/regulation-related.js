@@ -20,7 +20,7 @@ describe('Regulation related content', function() {
     this.fetch.resolves({ ok: true, text: () => Promise.resolve('<p>No MURs found.</p>') });
     const pending = loadRegulationRelated(this.container);
     expect(this.container.getAttribute('aria-busy')).to.equal('true');
-    expect(this.container.textContent).to.equal('Loading MURs...');
+    expect(this.container.textContent).to.equal('Loading MURs…');
     await pending;
     expect(this.fetch.firstCall.args[0]).to.equal(this.container.dataset.regulationRelatedUrl);
     expect(this.container.innerHTML).to.equal('<p>No MURs found.</p>');

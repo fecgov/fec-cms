@@ -10,7 +10,7 @@
     {% if part.type == 'subchapter' %}
       <div class="legal-regulation-browser__heading" role="row">
         <div role="cell" aria-colspan="4">
-        <h2 class="t-sans">{{ part.citation }}{% if part.description and part.description != part.citation %} &mdash; {{ part.description }}{% endif %}{% if part.reserved %} <span class="t-note">[Reserved]</span>{% endif %}</h2>
+        <h2 class="t-sans">{{ part.citation }}{% if part.description and part.description != part.citation %}&mdash;{{ part.description }}{% endif %}{% if part.reserved %} <span class="t-note">[Reserved]</span>{% endif %}</h2>
         </div>
       </div>
     {% else %}

@@ -311,26 +311,21 @@ function citationDataset(name, source) {
     templates: {
       header: '<span class="tt-suggestion__header">Select a citation:</span>',
       pending: '<span class="tt-suggestion__loading">Loading citations&hellip;</span>',
-      notFound: compileHBS(''),
+      notFound: compileHBS(''), // Keep empty so no message appears when no citations match.
       suggestion: compileHBS('<span>{{ name }}</span>')
     }
   };
 }
-
-const aoRegulatoryCitationDataset = citationDataset('aoRegulatoryCitation', citationRegulationEngine);
-const aoStatutoryCitationDataset = citationDataset('aoStatutoryCitation', citationStatuteEngine);
-const caseRegulatoryCitationDataset = citationDataset('caseRegulatoryCitation', citationRegulationEngine);
-const caseStatutoryCitationDataset = citationDataset('caseStatutoryCitation', citationStatuteEngine);
 
 export const datasets = {
   candidates: candidateDataset,
   committees: committeeDataset,
   auditCandidates: auditCandidateDataset,
   auditCommittees: auditCommitteeDataset,
-  aoRegulatoryCitations: aoRegulatoryCitationDataset,
-  aoStatutoryCitations: aoStatutoryCitationDataset,
-  caseRegulatoryCitations: caseRegulatoryCitationDataset,
-  caseStatutoryCitations: caseStatutoryCitationDataset,
+  aoRegulatoryCitations: citationDataset('aoRegulatoryCitation', citationRegulationEngine),
+  aoStatutoryCitations: citationDataset('aoStatutoryCitation', citationStatuteEngine),
+  caseRegulatoryCitations: citationDataset('caseRegulatoryCitation', citationRegulationEngine),
+  caseStatutoryCitations: citationDataset('caseStatutoryCitation', citationStatuteEngine),
   allData: [candidateDataset, committeeDataset],
   all: [candidateDataset, committeeDataset, individualDataset, siteDataset, legalDataset]
 };

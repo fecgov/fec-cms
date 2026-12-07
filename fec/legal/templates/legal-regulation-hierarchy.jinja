@@ -22,7 +22,7 @@
       <div class="legal-regulation-hierarchy">
         <header class="legal-regulation__section-heading">
           {% include 'partials/legal-regulation-breadcrumbs.jinja' %}
-          <h2>{{ hierarchy_title }} {{ hierarchy.identifier }}{% if hierarchy.description and not hierarchy.reserved %} &mdash; {{ hierarchy.description }}{% endif %}{% if hierarchy.reserved %} <span class="t-note">[Reserved]</span>{% endif %}</h2>
+          <h2>{{ hierarchy_title }} {{ hierarchy.identifier }}{% if hierarchy.description and not hierarchy.reserved %}&mdash;{{ hierarchy.description }}{% endif %}{% if hierarchy.reserved %} <span class="t-note">[Reserved]</span>{% endif %}</h2>
         </header>
         {% if hierarchy.reserved %}
           <div class="message message--info" role="status">
@@ -39,18 +39,30 @@
               {% if item.type == 'section' %}
                 <div class="simple-table__row legal-search-result" role="row">
                   <div class="simple-table__cell" role="cell">
-                    <a title="Section {{ item.identifier }}" href="{{ item.url }}">&sect; {{ item.identifier }}</a>
+                    &sect; {{ item.identifier }}
                   </div>
                   <div class="simple-table__cell" role="cell">
-                    <div class="legal-search-result__name">{{ item.description }}{% if item.reserved %} <span class="t-note">[Reserved]</span>{% endif %}</div>
+                    <h3 class="t-sans">
+                      <a class="legal-search-result__name" title="Section {{ item.identifier }}" href="{{ item.url }}">{{ item.description }}</a>
+                      {% if item.reserved %} <span class="t-note">[Reserved]</span>{% endif %}
+                    </h3>
                   </div>
                 </div>
               {% else %}
                 <div class="simple-table__row legal-search-result" role="row">
                   <div class="simple-table__cell" role="cell">
-                    {% if item.url %}<a href="{{ item.url }}"><strong>{{ item.type|title }} {{ item.identifier }}</strong></a>{% else %}<strong>{{ item.type|title }} {{ item.identifier }}</strong>{% endif %}
+                    <strong>{{ item.type|title }} {{ item.identifier }}</strong>
                   </div>
-                  <div class="simple-table__cell" role="cell"><div class="legal-search-result__name">{{ item.description }}{% if item.reserved %} <span class="t-note">[Reserved]</span>{% endif %}</div></div>
+                  <div class="simple-table__cell" role="cell">
+                    <h3 class="t-sans">
+                      {% if item.url %}
+                        <a class="legal-search-result__name" title="{{ item.type|title }} {{ item.identifier }}" href="{{ item.url }}">{{ item.description }}</a>
+                      {% else %}
+                        <span class="legal-search-result__name">{{ item.description }}</span>
+                      {% endif %}
+                      {% if item.reserved %} <span class="t-note">[Reserved]</span>{% endif %}
+                    </h3>
+                  </div>
                 </div>
               {% endif %}
             {% else %}
