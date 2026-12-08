@@ -8,8 +8,8 @@ import { compactCurrency } from './helpers.js';
  * Quick lookup for converting api results to sometimes-abbreviated and punctuated versions
  */
 const partyAbbrevs = {
-  S: 'Support.',
-  O: 'Oppose.',
+  S: 'Support',
+  O: 'Oppose',
   Other: 'Other'
 };
 
@@ -90,9 +90,9 @@ IeMoneyBars.prototype.init = function() {
  * Takes the new values, sorts them, and puts them in the right (ranked) <meter> elements
  * @param {Object} newValObj - New value to represent. Expected structure is {total: 9.87, DEM: 7.65, REP: 5.43, Other: 3.21}
  * @param {number} [newValObj.total] - Grand total, if we're showing that // TODO: make sure it appears and disappears as needed
- * @param {number} newValObj.DEM - Value for Democrats
- * @param {number} newValObj.REP - Value for Republicans
- * @param {number} [newValObj.Other] - Value for Other parties // TODO: will this disappear if not included? Will it ever not be included?
+ * @param {number} newValObj.S - Value for Support
+ * @param {number} newValObj.A - Value for Appose
+ * @param {number} [newValObj.Other] - Value for Other
  */
 IeMoneyBars.prototype.applyNewData = function(newValObj) {
   // If we're doing the total, it's at newValObj.total;

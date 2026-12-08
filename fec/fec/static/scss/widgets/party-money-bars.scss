@@ -185,29 +185,8 @@ $fontWeightBold: 700;
           border-right-color: $colorBarExp;
         }
       }
-
-
-    /* &#raising-spending-summary {
-      transition: none !important;
-
-      ::-webkit-meter-inner-element {
-      display: block !important;
-      height: 100% !important;
-      box-sizing: border-box !important;
-      }
-
-    ::-webkit-meter-bar {
-      display: block !important;
-      height: 100% !important;
     }
 
-    ::-webkit-meter-optimum-value {
-      transition: width 0.3s ease !important;
-    }
-
-    } */
-
-    }
     // Trying to get the widths to animate when the values change
     meter::-webkit-meter-suboptimum-value,
     meter::-webkit-meter-even-less-good-value {
@@ -220,10 +199,6 @@ $fontWeightBold: 700;
       transition: all 1s;
     }
   }
-
-
-  
-
 
   footer {
     -ms-flex-align: baseline;
@@ -455,23 +430,21 @@ $fontWeightBold: 700;
 }
 
 #raising-spending-summary {
-      transition: none !important;
+  transition: none !important;
+  ::-webkit-meter-inner-element{
+    display: block !important;
+  }
 
-      ::-webkit-meter-inner-element{
-        display: block !important;
-      }
+  ::-webkit-meter-bar {
+    margin-top: 2.7rem !important
+  }
 
-    ::-webkit-meter-bar {
-       margin-top: 2.7rem !important
+  ::-webkit-meter-optimum-value {
+    transition: width 1 ease !important;
+  }
 
-    }
+  meter::before {
+    margin-top: .35rem
+  }
 
-    ::-webkit-meter-optimum-value {
-      transition: width 1 ease !important;
-    }
-
-    meter::before {
-      margin-top: .35rem
-    }
-
-    } 
+} 

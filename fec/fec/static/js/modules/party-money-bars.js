@@ -100,7 +100,6 @@ PartyMoneyBars.prototype.applyNewData = function(newValObj) {
     if (newValObj.total) {
       this.totalElm.textContent = compactCurrency(newValObj.total);
       this.totalElm.dataset.totalValue = newValObj.total;
-      //this.totalElm.textContent = this.actual_values ? currency(newValObj.total) : compactCurrency(newValObj.total);
     } else {
       // TODO Handle if we have a total element but didn't get a new value for it
     }

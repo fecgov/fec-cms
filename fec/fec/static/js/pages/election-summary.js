@@ -150,9 +150,9 @@ ElectionSummary.prototype.startLoadingData = function(electionYear) {
           accumulator.total += amount;
 
           if (indicator === 'S' || indicator === 'O') {
-            accumulator[indicator] += amount;
+            accumulator[indicator] = amount;
           } else {
-            accumulator.Other += amount;
+            accumulator.Other = amount;
           }
 
           return accumulator;
