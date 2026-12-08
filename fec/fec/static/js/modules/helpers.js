@@ -185,7 +185,7 @@ Handlebars.registerHelper('compactCurrency', compactCurrency);
 const currencySymbol =
   new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'USD'
   })
     .formatToParts(0)
     .find((part) => part.type === 'currency')?.value ?? '$';
@@ -201,7 +201,7 @@ export const compactCurrencyLongName = (value) => {
   const formattedNumber = new Intl.NumberFormat('en-US', {
     notation: 'compact',
     compactDisplay: 'long',
-    maximumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits
   })
     .format(absValue)
     .toLowerCase();
