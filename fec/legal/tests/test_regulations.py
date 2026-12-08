@@ -562,12 +562,13 @@ def test_ao_number_filter_returns_cited_regulations():
         ))
     soup = BeautifulSoup(response.content, 'html.parser')
     assert [
-        link.get_text(' ', strip=True)
-        for link in soup.select('.legal-search-result > div:first-child a')
+        cell.get_text(' ', strip=True)
+        for cell in soup.select('.legal-search-result > div:first-child')
     ] == ['11 CFR §100.26', '11 CFR §109.21']
+    assert not soup.select('.legal-search-result > div:first-child a')
     assert [
         item.get_text(' ', strip=True)
-        for item in soup.select('.legal-search-result__name')
+        for item in soup.select('.legal-search-result__name a')
     ] == ['Expenditures', 'Coordinated communications']
     assert 'ao_number=AO+2024-01' in soup.select_one('.legal-search-result a')['href']
     api.assert_called_once_with(
@@ -608,12 +609,13 @@ def test_mur_number_filter_returns_cited_regulations():
             '/legal/search/regulations/', {'mur_number': 'MUR #8253'},
         ))
     soup = BeautifulSoup(response.content, 'html.parser')
-    assert [link.get_text(' ', strip=True) for link in soup.select('.legal-search-result > div:first-child a')] == [
+    assert [cell.get_text(' ', strip=True) for cell in soup.select('.legal-search-result > div:first-child')] == [
         '11 CFR §100.5', '11 CFR §100.22',
     ]
+    assert not soup.select('.legal-search-result > div:first-child a')
     assert [
         item.get_text(' ', strip=True)
-        for item in soup.select('.legal-search-result__name')
+        for item in soup.select('.legal-search-result__name a')
     ] == ['Political committee', 'Express advocacy']
     assert 'mur_number=MUR+%238253' in soup.select_one('.legal-search-result a')['href']
     api.assert_called_once_with('', query_type='murs', offset=0, limit=20, case_no='8253')
@@ -636,7 +638,8 @@ def test_keyword_search_passes_query_and_page_to_ecfr_and_preserves_return_conte
         ))
 
     soup = BeautifulSoup(response.content, 'html.parser')
-    link = soup.select_one('.legal-search-result a')
+    link = soup.select_one('.legal-search-result__name a')
+    assert not soup.select('.legal-search-result > div:first-child a')
     assert urlsplit(link['href']).path == '/legal/regulations/100.6/'
     assert parse_qs(urlsplit(link['href']).query) == {
         'return_to': ['regulations-search'], 'search': ['connected + organization'], 'page': ['2'],
@@ -672,8 +675,11 @@ def test_mur_regulation_subsection_links_to_reader_paragraph():
 
     soup = BeautifulSoup(response.content, 'html.parser')
     result = soup.select_one('.legal-search-result')
-    link = result.select_one('a')
-    assert link.get_text(' ', strip=True) == '11 CFR §110.20(i)'
+    link = result.select_one('.legal-search-result__name a')
+    assert link.get_text(' ', strip=True) == structure['children'][0]['label_description']
+    citation = result.select_one('div:first-child')
+    assert citation.get_text(' ', strip=True) == '11 CFR §110.20(i)'
+    assert citation.find('a') is None
     assert link['href'] == (
         '/legal/regulations/110.20/'
         '?return_to=regulations-search&mur_number=7382#p-110.20(i)'

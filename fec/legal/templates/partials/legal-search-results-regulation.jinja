@@ -8,10 +8,12 @@
     <div class="simple-table__row legal-search-result">
       {% set citation_label = section.citation|default('§ ' ~ section.no) %}
       <div class="simple-table__cell">
-        <a title="{{ citation_label }}" href="{{ section.url }}">{{ citation_label }}</a>
+        {{ citation_label }}
       </div>
       <div class="simple-table__cell">
-        <div class="legal-search-result__name">{{ section.name|safe }}</div>
+        <div class="legal-search-result__name">
+          <a title="{{ citation_label }}" href="{{ section.url }}">{{ section.name|safe }}</a>
+        </div>
         <div class="t-serif legal-search-result__hit">
           {% for highlight in section.highlights %}
             {% if highlight is not none %}
