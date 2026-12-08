@@ -2,7 +2,7 @@
  * Handles the creation and animation for the animated three-row money comparison bars
  */
 
-import { compactCurrency } from './helpers.js';
+import { compactCurrency, compactCurrencyLongName } from './helpers.js';
 
 /**
  * Quick lookup for converting api results to sometimes-abbreviated and punctuated versions
@@ -98,7 +98,7 @@ IeMoneyBars.prototype.applyNewData = function(newValObj) {
   // If we're doing the total, it's at newValObj.total;
   if (this.totalElm) {
     if (newValObj.total) {
-      this.totalElm.textContent = compactCurrency(newValObj.total, true);
+      this.totalElm.textContent = compactCurrencyLongName(newValObj.total, true);
     } else {
       this.totalElm.textContent = compactCurrency(0, true);
       // TODO Handle if we have a total element but didn't get a new value for it

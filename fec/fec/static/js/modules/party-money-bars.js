@@ -2,7 +2,7 @@
  * Handles the creation and animation for the animated three-row money comparison bars
  */
 
-import { compactCurrency } from './helpers.js';
+import { compactCurrency, compactCurrencyLongName } from './helpers.js';
 
 /**
  * Quick lookup for converting api results to sometimes-abbreviated and punctuated versions
@@ -98,7 +98,7 @@ PartyMoneyBars.prototype.applyNewData = function(newValObj) {
   // If we're doing the total, it's at newValObj.total;
   if (this.totalElm) {
     if (newValObj.total) {
-      this.totalElm.textContent = compactCurrency(newValObj.total);
+      this.totalElm.textContent = compactCurrencyLongName(newValObj.total);
       this.totalElm.dataset.totalValue = newValObj.total;
     } else {
       // TODO Handle if we have a total element but didn't get a new value for it

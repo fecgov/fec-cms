@@ -29,13 +29,18 @@ $fontWeightBold: 700;
   }
 
   .js-parties-holder {
-    grid-template-columns: 4em auto 25%;
+    grid-template-columns: 4em auto 1fr;
     display: grid;
     justify-content: start;
 
-
     .js-meter-row {
       display: contents;
+      &:last-child {
+        & label,
+        & > div {
+          border-bottom: none !important;
+        }
+      }
     }
     .js.party.title {
       padding-top: 3px;
@@ -48,6 +53,7 @@ $fontWeightBold: 700;
     div,
     label {
       border-bottom: solid 1px $colorBorderBottom;
+      font-family: 'karla', sans-serif;
     }
   }
 
