@@ -39,7 +39,7 @@
               {% if item.type == 'section' %}
                 <div class="simple-table__row legal-search-result" role="row">
                   <div class="simple-table__cell" role="cell">
-                    &sect; {{ item.identifier }}
+                    <h3 class="t-sans">&sect; {{ item.identifier }}</h3>
                   </div>
                   <div class="simple-table__cell" role="cell">
                     <h3 class="t-sans">
@@ -51,7 +51,7 @@
               {% else %}
                 <div class="simple-table__row legal-search-result" role="row">
                   <div class="simple-table__cell" role="cell">
-                    <strong>{{ item.type|title }} {{ item.identifier }}</strong>
+                    <h3 class="t-sans">{{ item.type|title }} {{ item.identifier }}</h3>
                   </div>
                   <div class="simple-table__cell" role="cell">
                     <h3 class="t-sans">

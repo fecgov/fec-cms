@@ -18,9 +18,18 @@
   {% endfor %}
 {% endmacro %}
 
-<h2 class="sidebar__title" id="regulation-history-title">FEC historical E&amp;J records and citation changes</h2>
+<h2 class="sidebar__title" id="regulation-history-title">
+  Explanation and Justification (E&amp;J) records
+  <span class="tooltip__container">
+    <button type="button" class="tooltip__trigger" aria-describedby="regulation-history-tooltip">
+      <span class="u-visually-hidden">Learn more about historical E&amp;J citations</span>
+    </button>
+    <span id="regulation-history-tooltip" class="tooltip tooltip--right tooltip--under" role="tooltip">
+      <span class="tooltip__content t-block">Historical E&amp;J records sometimes discuss the provision under a broader parent citation. For example, material previously relevant to §100.7(b)(11)(i)(B)(1) is cited under §100.7(b)(11)(i)(B).</span>
+    </span>
+  </span>
+</h2>
 <section class="sidebar__content legal-history-preview" aria-labelledby="regulation-history-title" data-regulation-history>
-  <p class="t-note">Explanations and Justifications (E&amp;Js) explain the Commission’s rules. Follow earlier or later citations to trace a provision’s history.</p>
   {% if section == '100.111' %}
     <p class="t-note">The entries below link to the same 2002 E&amp;J document.</p>
   {% endif %}
@@ -130,9 +139,6 @@
         </li>
       {% endfor %}
     </ul>
-    <div class="legal-history-preview__sources t-note">
-      <p>E&amp;J documents and citation changes come from separate FEC indexes. Some E&amp;Js discuss a provision under a broader parent citation. Earlier E&amp;Js may provide additional context.</p>
-    </div>
   {% else %}
     <p>No FEC historical E&amp;J records available for this section.</p>
   {% endif %}

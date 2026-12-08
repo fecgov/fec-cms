@@ -35,7 +35,7 @@
       {{ legal.citation_number_search(
         'ao-number-input',
         'ao_number',
-        'AO number/AO cited',
+        'Cited in AO number',
         ao_number_input|default(ao_number|default('')),
         'Find regulations cited by this advisory opinion',
         error_message=legal_search_error if legal_search_error and 'ao_number' in legal_search_error_fields|default([]) else None,
@@ -47,12 +47,12 @@
       {{ legal.citation_number_search(
         'mur-number-input',
         'mur_number',
-        'MUR number/MUR cited',
+        'Cited in MUR number',
         mur_number_input|default(mur_number|default('')),
         'Find regulations cited by this MUR',
         error_message=legal_search_error if legal_search_error and 'mur_number' in legal_search_error_fields|default([]) else None,
         inputmode='numeric',
-        hint='Example: 4321'
+        hint='Example: 2345'
       ) }}
     </form>
   </div>

@@ -35,12 +35,21 @@
 {% block results_sidebar %}
   <div class="sidebar-container legal-regulation__sidebar-container">
     <aside class="sidebar sidebar--neutral legal-regulation__sidebar">
-      <h2 class="sidebar__title">eCFR timeline of changes</h2>
+      <h2 class="sidebar__title">
+        eCFR timeline of changes
+        <span class="tooltip__container">
+          <button type="button" class="tooltip__trigger" aria-describedby="ecfr-timeline-tooltip">
+            <span class="u-visually-hidden">Learn more about eCFR timeline coverage</span>
+          </button>
+          <span id="ecfr-timeline-tooltip" class="tooltip tooltip--right tooltip--under" role="tooltip">
+            <span class="tooltip__content t-block">eCFR comparison links are available from January 3, 2017 onward. The earliest available eCFR version is December 23, 2026. For earlier Title 11 history, reference FEC Historical E&amp;J records.</span>
+          </span>
+        </span>
+      </h2>
       <div class="sidebar__content">
         {% if timeline_api_error %}
           <p>{{ timeline_api_error }}</p>
         {% elif timeline %}
-          <p class="t-note">eCFR comparison links are available from January 3, 2017 onward. The earliest available eCFR version is December 23, 2016. For earlier Title 11 history, reference FEC Historical E&amp;J records.</p>
           <ul class="list--unstyled">
             {% for item in timeline %}
               <li class="u-margin--bottom">

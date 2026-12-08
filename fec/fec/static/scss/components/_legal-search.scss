@@ -30,8 +30,17 @@
 //
 
 .regulation-search-methods {
+  .button--keywords {
+    margin-top: u(1.5rem);
+  }
+
   [hidden] {
     display: none;
+  }
+
+  .combo__button.button--go {
+    background-position: 50% 50%;
+    padding: 0;
   }
 
   &__selector {
@@ -111,6 +120,48 @@
 }
 
 #results-regulations {
+  --regulation-index-gutter: #{u(1rem)};
+  --regulation-index-cell-padding: #{u(0.5rem)};
+
+  @include media($med) {
+    --regulation-index-cell-padding: #{u(3rem)};
+  }
+
+  @include media($lg) {
+    --regulation-index-gutter: #{u(2rem)};
+  }
+
+  .data-container__head,
+  .legal-regulation-browser__heading,
+  .legal-regulation-hierarchy > .legal-regulation__section-heading {
+    padding-left: var(--regulation-index-gutter);
+    padding-right: var(--regulation-index-gutter);
+    text-align: left;
+  }
+
+  .legal-regulation-browser__table,
+  .legal-regulation-hierarchy > .simple-table {
+    .simple-table__row {
+      padding: u(1rem 0);
+    }
+
+    .simple-table__header-cell,
+    .simple-table__cell {
+      padding-left: var(--regulation-index-gutter);
+      padding-right: var(--regulation-index-gutter);
+      text-align: left;
+    }
+
+    .simple-table__cell {
+      vertical-align: top;
+
+      h3,
+      p {
+        margin: 0;
+      }
+    }
+  }
+
   .legal-search-result__name,
   .legal-search-result__hit {
     strong {
@@ -133,9 +184,15 @@
 }
 
 @include media($med) {
+  #results-regulations .legal-regulation-hierarchy > .simple-table {
+    .simple-table__header-cell:first-child {
+      width: u(12rem);
+    }
+  }
+
   #results-regulations .legal-regulation-browser__table {
     display: grid;
-    grid-template-columns: 10% minmax(0, 1fr) 15% 10%;
+    grid-template-columns: #{u(9rem)} minmax(0, 1fr) 15% 10%;
 
     // Let the existing responsive table be in one shared grid.
     > .simple-table__header,
@@ -171,22 +228,14 @@
   .legal-regulation-hierarchy
   .simple-table__row.legal-search-result {
   .simple-table__cell {
-    padding: u(3rem);
+    padding: var(--regulation-index-cell-padding) var(--regulation-index-gutter);
   }
 }
 
 #results-regulations .legal-regulation-browser__row {
   .simple-table__cell {
-    padding: u(3rem);
+    padding: var(--regulation-index-cell-padding) var(--regulation-index-gutter);
     border-left: none;
-  }
-
-  &--level-2 .simple-table__cell:nth-child(-n + 2) {
-    padding-left: u(6rem);
-  }
-
-  &--level-3 .simple-table__cell:nth-child(-n + 2) {
-    padding-left: u(9rem);
   }
 }
 

@@ -14,6 +14,7 @@
       <span class="u-visually-hidden">Search</span>
     </button>
   </div>
+  {% if result_type != 'regulations' %}
   <div class="combo combo--search--mini--example">
   <span class="t-note t-sans search__example">date + made (and); date | made (or); "date made" (exact phrase); -received (but not)</span>
 {#     {% if result_type == 'statutes' %}
@@ -24,6 +25,7 @@
       <span class="t-note t-sans search__example">Examples: spending; 52 U.S.C §30123</span>
     {% endif %} #}
   </div>
+  {% endif %}
   {% if error_message %}
   <div class="message filter__message message--error" role="alert">{{ error_message }}</div>
   {% endif %}
