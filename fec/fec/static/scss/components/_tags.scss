@@ -190,6 +190,26 @@
   @include u-icon-bg($x, $primary);
 }
 
+// Regulations use native removal links
+.tag__category .regulation-filter-tag {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: u(0.5rem);
+}
+
+.regulation-filter-tag__label {
+  min-width: 0;
+}
+
+.regulation-filter-tag__remove {
+  flex-shrink: 0;
+  background-size: u(1.4rem);
+  background-position: 100% 45%;
+  border: none;
+  padding: u(1rem);
+  @include u-icon-bg($x, $primary);
+}
+
 .tags__clear {
   background-size: u(1.4rem);
   background-position: 95% 50%;

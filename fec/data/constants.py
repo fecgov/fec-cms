@@ -961,6 +961,7 @@ primary_subject_ids = {
     '8': 'Express Advocacy',
     '9': 'Foreign Nationals',
     '10': 'Fraudulent Misrepresentation',
+    '21': 'Independent Expenditures',
     '11': 'Issue Advocacy',
     '12': 'Knowing and Willful',
     '13': 'Loans',
