@@ -246,15 +246,30 @@ def group_historical_regulation_events(events):
 
 
 def group_historical_regulation_subjects(events):
-    """Group a citation's E&J documents by the same subject."""
+    """Keep same-year status rows with their subject in source display order."""
+    status_labels = {'Section removed and reserved', 'Removed', 'Deleted', 'Removed as supplanted'}
+    subjects_by_year = {}
+    for event in events:
+        if event.get('label') not in status_labels:
+            subjects_by_year.setdefault(event.get('date'), {})[
+                normalize_history_subject(event.get('label'))
+            ] = event.get('label')
+
     subject_groups = []
     groups_by_subject = {}
     for event in events:
         subject_key = normalize_history_subject(event.get('label'))
+        subject_label = event.get('label')
+        if subject_label in status_labels - {'Section removed and reserved'}:
+            same_year_subjects = subjects_by_year.get(event.get('date'), {})
+            # A status belongs to a same-year subject only when it is unambiguous.
+            # Keep reserved and shared statuses at citation level as before.
+            if event.get('date') and len(same_year_subjects) == 1:
+                subject_key, subject_label = next(iter(same_year_subjects.items()))
         subject_group = groups_by_subject.get(subject_key)
         if subject_group is None:
             subject_group = {
-                'label': event.get('label'),
+                'label': subject_label,
                 'events': [],
             }
             groups_by_subject[subject_key] = subject_group
@@ -342,7 +357,9 @@ def format_historical_regulation_events(section):
         for current_subsection in conversion['current_subsections']:
             redesignations_by_subsection[current_subsection] = conversion
 
-    for event in indexed_events:
+    # For records in the same year, the last source table row is the latest.
+    # The citation/year sort below is stable, so reverse source order first.
+    for event in reversed(indexed_events):
         subject = event.get('subject') or 'Explanation and Justification'
         subject = display_history_subject(subject)
         event_identity = (
