@@ -61,9 +61,9 @@
         {% block message %}{% endblock %}
       </div>
     </div>
-    {% if results.total_all %}
+    {% if results.total_all or regulation_not_found %}
       {% block results %}{% endblock %}
-    {% else %}
+    {% elif not (result_type == 'regulations' and (regulations_api_error or hierarchy_error)) %}
     <div class="u-padding--left u-padding--right js-legal-search-no-results">
       <div class="message message--no-icon">
         <h2 class="message__title">No results</h2>

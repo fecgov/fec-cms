@@ -1,0 +1,7 @@
+{% if ecfr_snapshot %}
+  <div class="message message--info" role="status">
+    <p>Live eCFR updates are temporarily unavailable. This search shows saved eCFR data{% if ecfr_snapshot.as_of %} as of {{ ecfr_snapshot.as_of|date_full(fmt='%B %-d, %Y') }}{% endif %}.
+      {% if not ecfr_snapshot.as_of and ecfr_snapshot.last_amended_on %}Title 11 was last amended {{ ecfr_snapshot.last_amended_on|date_full(fmt='%B %-d, %Y') }} in this copy.{% endif %}
+      This copy may not include later changes. <a href="https://www.ecfr.gov/current/title-11">Go to Title 11 on eCFR</a>.</p>
+  </div>
+{% endif %}

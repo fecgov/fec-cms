@@ -2,7 +2,9 @@
 {% import 'macros/regulations.jinja' as regulation_ui %}
 
 {% block title %}
-  {% if regulation %}
+  {% if regulation_not_found %}
+    Regulation not found
+  {% elif regulation %}
     {{ regulation.heading_text }}
   {% else %}
     11 CFR {{ section }}{% if reserved_label %} [Reserved]{% endif %}
@@ -10,6 +12,7 @@
 {% endblock %}
 
 {% block message %}
+  {% include 'partials/legal-ecfr-snapshot-notice.jinja' %}
   {% if regulations_api_error %}
     <div class="message message--error" role="alert">
       <p>{{ regulations_api_error }}</p>
@@ -42,7 +45,7 @@
             <span class="u-visually-hidden">Learn more about eCFR timeline coverage</span>
           </button>
           <span id="ecfr-timeline-tooltip" class="tooltip tooltip--right tooltip--under" role="tooltip">
-            <span class="tooltip__content t-block">eCFR comparison links are available from January 3, 2017 onward. The earliest available eCFR version is December 23, 2026. For earlier Title 11 history, reference FEC Historical E&amp;J records.</span>
+            <span class="tooltip__content t-block">eCFR comparison links are available from January 3, 2017 onward. The earliest available eCFR version is December 23, 2016. For earlier Title 11 history, reference FEC Historical E&amp;J records.</span>
           </span>
         </span>
       </h2>
@@ -82,6 +85,12 @@
 <div class="legal-regulation">
   <div class="row legal-regulation__layout">
     <div class="main__content">
+      {% if regulation_not_found %}
+        <div class="message message--alert" role="alert">
+          <h2 class="message__title">Regulation not found</h2>
+          <p>We couldn't find 11 CFR {{ section }}. Check the citation or return to the regulation search.</p>
+        </div>
+      {% else %}
       {% if not regulation %}
         <header class="legal-regulation__section-heading">
           {% include 'partials/legal-regulation-breadcrumbs.jinja' %}
@@ -91,7 +100,7 @@
           {% if historical_only and not regulations_api_error %}
             <div class="message message--info" role="status">
               {% if reserved_label %}
-                <p>This section is reserved in the current eCFR and has no regulatory text. Historical and related legal records are shown below and under FEC historical E&amp;J records and citation changes.</p>
+                <p>This section is reserved in the {% if ecfr_snapshot %}saved eCFR version{% else %}current eCFR{% endif %} and has no regulatory text. Historical and related legal records are shown below and under FEC historical E&amp;J records and citation changes.</p>
               {% else %}
                 <p>This section does not have current eCFR text. Historical and related legal records are shown below and under FEC historical E&amp;J records and citation changes.</p>
               {% endif %}
@@ -166,6 +175,7 @@
           </div>
         </div>
       </section>
+      {% endif %}
     </div>
   </div>
 </div>

@@ -519,6 +519,7 @@ def regulation_hierarchy_page(request, hierarchy_type, identifier, part=None):
     return render(request, 'legal-regulation-hierarchy.jinja', {
         'hierarchy': hierarchy,
         'hierarchy_error': structure.get('error_message') if error else None,
+        'ecfr_snapshot': structure.get('snapshot'),
         'results': {'total_all': int(bool(hierarchy))},
         'result_type': 'regulations',
         'query': '',
@@ -618,7 +619,7 @@ def regulation_page(request, section):
         raise Http404
 
     section_response = ecfr_caller.fetch_ecfr_section_html(section)
-    regulation = format_ecfr_html_section(
+    regulation = section_response.get('regulation') or format_ecfr_html_section(
         section_response.get('text', ''),
         section=section,
     )
@@ -626,9 +627,16 @@ def regulation_page(request, section):
     reserved_label = None
     section_nav = {}
     structure_response = {}
+    ecfr_snapshot = section_response.get('snapshot')
+    if ecfr_snapshot:
+        from legal.ecfr_snapshot import snapshot_structure
+
+        structure_response = snapshot_structure(ecfr_snapshot['as_of'] or 'current') or {}
     section_not_found = section_response.get('status_code') == 404
     if not regulation and (not section_response.get('error') or section_not_found):
-        structure_response = ecfr_caller.fetch_ecfr_structure()
+        if not ecfr_snapshot:
+            structure_response = ecfr_caller.fetch_ecfr_structure()
+            ecfr_snapshot = structure_response.get('snapshot')
         reserved_label = find_reserved_ecfr_section(structure_response, section)
         if reserved_label:
             section_nav = format_ecfr_section_nav(structure_response, section)
@@ -640,27 +648,29 @@ def regulation_page(request, section):
     )
     regulations_api_error = (
         section_response.get('error_message')
-        if section_response.get('error') and not historical_only
+        if section_response.get('error') and not section_not_found and not historical_only
         else None
     )
     timeline = []
     timeline_api_error = None
     if regulation:
-        (
-            structure_response,
-            versions_response,
-            ancestry_response,
-        ) = fetch_ecfr_section_context(
-            section,
-            issue_date=regulation.get('issue_date'),
-        )
-
+        if section_response.get('snapshot'):
+            timeline_api_error = 'The eCFR timeline is temporarily unavailable. Saved regulation text is shown.'
+        else:
+            (
+                structure_response,
+                versions_response,
+                ancestry_response,
+            ) = fetch_ecfr_section_context(
+                section,
+                issue_date=regulation.get('issue_date'),
+            )
+            timeline = format_ecfr_timeline(versions_response, ancestry_response, section)
+            if versions_response.get('error') or ancestry_response.get('error'):
+                timeline_api_error = ecfr_caller.ECFR_VERSIONS_ERROR_MESSAGE
+        ecfr_snapshot = ecfr_snapshot or structure_response.get('snapshot')
         section_nav = format_ecfr_section_nav(structure_response, section)
-        timeline = format_ecfr_timeline(versions_response, ancestry_response, section)
-        if versions_response.get('error') or ancestry_response.get('error'):
-            timeline_api_error = ecfr_caller.ECFR_VERSIONS_ERROR_MESSAGE
-    if not regulation and not regulations_api_error and not historical_only:
-        raise Http404
+    regulation_not_found = not regulation and not regulations_api_error and not historical_only
 
     return_context = regulation_return_context(request)
     back_url = regulation_return_url(request)
@@ -690,9 +700,11 @@ def regulation_page(request, section):
         'legal_search_error_fields': [],
         'section': section,
         'regulation': regulation,
+        'regulation_not_found': regulation_not_found,
         'historical_only': historical_only,
         'reserved_label': reserved_label,
         'regulations_api_error': regulations_api_error,
+        'ecfr_snapshot': ecfr_snapshot,
         'section_nav': section_nav,
         'regulation_breadcrumbs': format_ecfr_breadcrumbs(
             structure_response, 'section', section, return_context,
@@ -702,4 +714,4 @@ def regulation_page(request, section):
         'timeline_api_error': timeline_api_error,
         'historical_regulation_event_groups': regulation_history['event_groups'],
         'social_image_identifier': 'legal',
-    }, status=502 if regulations_api_error else 200)
+    }, status=404 if regulation_not_found else 502 if regulations_api_error else 200)

@@ -1349,6 +1349,7 @@ def legal_doc_search_regulations(request):
     ao_number = regulations.normalize_ao_number(ao_number_input)
     mur_number = regulations.normalize_mur_number(mur_number_input)
     regulations_api_error = None
+    ecfr_snapshot = None
     citation_lookup = None
     # Keyword, AO, and MUR searches are separate modes.
     search_inputs = {
@@ -1418,6 +1419,7 @@ def legal_doc_search_regulations(request):
             descriptions = {}
             if matching_documents:
                 structure = ecfr_caller.fetch_ecfr_structure()
+                ecfr_snapshot = structure.get('snapshot')
                 if not structure.get('error'):
                     descriptions = regulations.ecfr_section_descriptions(
                         structure
@@ -1436,6 +1438,7 @@ def legal_doc_search_regulations(request):
         total_count = len(regulation_results)
     elif is_browse:
         structure = ecfr_caller.fetch_ecfr_structure()
+        ecfr_snapshot = structure.get('snapshot')
         regulation_parts = regulations.format_ecfr_regulation_parts(structure)
         return_context = regulations.regulation_return_context(request, from_search=True)
         for part in regulation_parts:
@@ -1548,10 +1551,11 @@ def legal_doc_search_regulations(request):
         'legal_search_error': legal_search_error,
         'legal_search_error_fields': legal_search_error_fields,
         'regulations_api_error': regulations_api_error,
+        'ecfr_snapshot': ecfr_snapshot,
         'filter_tags': filter_tags,
         'social_image_identifier': 'legal',
         'pagination': pagination,
-    }, status=400 if legal_search_error else 200)
+    }, status=400 if legal_search_error else 503 if regulations_api_error else 200)
 
 
 def legal_doc_search_statutes(request):
