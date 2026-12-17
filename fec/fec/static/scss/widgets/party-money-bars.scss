@@ -6,6 +6,7 @@ $colorTextOnLight: #212121;
 $colorBarDef: #5b616b;
 $colorBarDem: #21adf7;
 $colorBarRep: #da3c18;
+$colorBarExp: #36bdbb;
 $colorBarOtherOnDark: #d6d7d9;
 $colorBorderBottom: #e8e8e8;
 $fontFamilyMonospace: 'fec_currency_mono', 'karla', sans-serif;
@@ -28,11 +29,18 @@ $fontWeightBold: 700;
   }
 
   .js-parties-holder {
-    grid-template-columns: 4em auto 25%;
+    grid-template-columns: 4em auto 1fr;
     display: grid;
+    justify-content: start;
 
     .js-meter-row {
       display: contents;
+      &:last-child {
+        & label,
+        & > div {
+          border-bottom: none !important;
+        }
+      }
     }
     .js.party.title {
       padding-top: 3px;
@@ -45,6 +53,7 @@ $fontWeightBold: 700;
     div,
     label {
       border-bottom: solid 1px $colorBorderBottom;
+      font-family: 'karla', sans-serif;
     }
   }
 
@@ -164,7 +173,26 @@ $fontWeightBold: 700;
           border-right-color: $colorBarRep;
         }
       }
+      
+      &[data-party='S'], 
+      &[data-party='O'], 
+      &[data-party='OTHER'] { 
+        &::-webkit-meter-optimum-value {
+          // note#1
+          background: $colorBarExp;
+          transition: all 1s;
+        }
+        &:-moz-meter-optimum::-moz-meter-bar {
+          // note#1
+          background: $colorBarExp;
+          transition: all 1s;
+        }
+        &::before {
+          border-right-color: $colorBarExp;
+        }
+      }
     }
+
     // Trying to get the widths to animate when the values change
     meter::-webkit-meter-suboptimum-value,
     meter::-webkit-meter-even-less-good-value {
@@ -406,3 +434,23 @@ $fontWeightBold: 700;
     }
   }
 }
+
+#raising-spending-summary {
+  transition: none !important;
+  ::-webkit-meter-inner-element{
+    display: block !important;
+  }
+
+  ::-webkit-meter-bar {
+    margin-top: 2.7rem !important
+  }
+
+  ::-webkit-meter-optimum-value {
+    transition: width 1 ease !important;
+  }
+
+  meter::before {
+    margin-top: .35rem
+  }
+
+} 
