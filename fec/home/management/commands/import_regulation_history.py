@@ -227,11 +227,11 @@ def format_previous_citations(previous):
 
 
 def merge_history(records, conversions=None):
-    """Group records by section and keep events in chronological order."""
+    """Group records by section, preserving source table order within a year."""
     history = {}
     for section, events in records.items():
         history[section] = {
-            'events': sorted(events, key=lambda event: (event['year'], event['source_url'])),
+            'events': sorted(events, key=lambda event: event['year']),
             'conversions': (conversions or {}).get(section, []),
         }
     for section, section_conversions in (conversions or {}).items():
