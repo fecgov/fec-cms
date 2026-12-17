@@ -11,6 +11,7 @@
 {% endblock %}
 
 {% block message %}
+  {% include 'partials/legal-ecfr-snapshot-notice.jinja' %}
   {% if hierarchy_error %}
     <div class="message message--error" role="alert"><p>{{ hierarchy_error }}</p></div>
   {% endif %}
@@ -26,7 +27,7 @@
         </header>
         {% if hierarchy.reserved %}
           <div class="message message--info" role="status">
-            <p>This {{ hierarchy.type }}{% if '-' in hierarchy.identifier %} range{% endif %} is reserved and contains no current regulations.</p>
+            <p>This {{ hierarchy.type }}{% if '-' in hierarchy.identifier %} range{% endif %} is reserved and contains no {% if ecfr_snapshot %}regulatory text in the saved version{% else %}current regulations{% endif %}.</p>
           </div>
         {% else %}
         <div class="simple-table simple-table--responsive simple-table--display" role="table" aria-label="Regulation contents">

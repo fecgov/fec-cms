@@ -32,6 +32,14 @@ API_CALLER_POOL_MAXSIZE = int(env.get_credential('API_CALLER_POOL_MAXSIZE', 10))
 API_CALLER_TIMEOUT = int(env.get_credential('API_CALLER_TIMEOUT', 90))
 API_CALLER_CONNECT_TIMEOUT = int(env.get_credential('API_CALLER_CONNECT_TIMEOUT', 3))
 API_CALLER_READ_TIMEOUT = int(env.get_credential('API_CALLER_READ_TIMEOUT', 30))
+# Use the published XML when eCFR is unavailable.
+ECFR_SNAPSHOT_URL = env.get_credential(
+    'ECFR_SNAPSHOT_URL',
+    'https://www.fec.gov/resources/cms-content/documents/title-11-2026-12-15.xml',
+)
+ECFR_SNAPSHOT_REFRESH_SECONDS = int(env.get_credential('ECFR_SNAPSHOT_REFRESH_SECONDS', 300))
+# Temporarily change to True to test the fallback without calling the eCFR API.
+ECFR_SNAPSHOT_ONLY = False
 API_CALLER_RETRY_TOTAL = int(env.get_credential('API_CALLER_RETRY_TOTAL', 2))
 FEC_DOWNLOAD_API_KEY = env.get_credential('FEC_DOWNLOAD_API_KEY', '')
 LEGAL_SEARCH_MAX_QUERY_LENGTH = int(env.get_credential('LEGAL_SEARCH_MAX_QUERY_LENGTH', 500))

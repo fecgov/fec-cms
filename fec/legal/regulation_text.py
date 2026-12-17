@@ -4,6 +4,7 @@ import datetime
 import html
 import re
 from urllib.parse import urlsplit, urlunsplit
+from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup, Comment, NavigableString
 
@@ -350,3 +351,113 @@ def format_ecfr_timeline(versions_response, ancestry, section):
         })
 
     return list(reversed(timeline))
+
+
+def format_ecfr_xml_section(element, as_of):
+    """Render API XML with safe markup, tables, notes, and subsection anchors."""
+    section = element.get('N', '')
+    heading = element.find('HEAD')
+    if heading is None:
+        raise ValueError('A section has no usable citation or heading')
+    heading_text = ' '.join(''.join(heading.itertext()).split())
+    reserved = '[Reserved]' in heading_text
+    if reserved:
+        return section, {'reserved': True, 'regulation': None}
+    if not re.fullmatch(r'\d+\.\d+[A-Za-z0-9-]*', section):
+        raise ValueError(f'Unsupported section citation: {section}')
+
+    paragraph_ids = []
+    markers = {}
+    previous_level = 0
+    tags = {
+        'P': 'p', 'FP': 'p', 'PSPACE': 'p', 'I': 'em', 'E': 'em',
+        'B': 'strong', 'sup': 'sup', 'sub': 'sub', 'SUP': 'sup', 'SUB': 'sub',
+        'DIV': 'div', 'NOTE': 'div', 'EDNOTE': 'div', 'HED': 'strong',
+        'TABLE': 'table', 'CAPTION': 'caption', 'THEAD': 'thead',
+        'TBODY': 'tbody', 'TFOOT': 'tfoot', 'TR': 'tr', 'TH': 'th', 'TD': 'td',
+        'SECAUTH': 'p', 'FR': 'span',
+    }
+
+    def paragraph_attributes(node):
+        nonlocal previous_level
+        text = ''.join(node.itertext())
+        match = re.match(r'^\s*((?:\([A-Za-z0-9]+\)\s*)+)', text)
+        level = 0
+        if match:
+            for marker in re.findall(r'\(([^)]+)\)', match.group(1)):
+                if marker.isupper():
+                    level = 4
+                elif marker.isdigit():
+                    level = 5 if previous_level >= 4 and 4 in markers else 2
+                elif re.fullmatch(r'[ivxlcdm]+', marker) and (
+                    len(marker) > 1 or previous_level in (2, 3, 5, 6)
+                ):
+                    level = 6 if previous_level >= 5 else 3
+                else:
+                    level = 1
+                markers[level] = marker
+                for depth in list(markers):
+                    if depth > level:
+                        del markers[depth]
+                previous_level = level
+        attributes = ' class="legal-regulation__paragraph'
+        if level:
+            attributes += f' legal-regulation__paragraph--level-{level}'
+        attributes += '"'
+        if level and all(depth in markers for depth in range(1, level + 1)):
+            anchor = 'p-' + section + ''.join(f'({markers[depth]})' for depth in range(1, level + 1))
+            if anchor not in paragraph_ids:
+                paragraph_ids.append(anchor)
+                attributes += f' id="{html.escape(anchor, quote=True)}" tabindex="-1"'
+        return attributes
+
+    def render(node, in_table=False):
+        # Omit Federal Register source history, as the live HTML reader does.
+        if node.tag == 'CITA':
+            return ''
+        if node.tag not in tags:
+            raise ValueError(f'Unsupported section XML element: {node.tag}')
+        tag = tags[node.tag]
+        in_table = in_table or tag == 'table'
+        attributes = ''
+        if tag == 'p' and node.tag in ('P', 'FP') and not in_table:
+            attributes = paragraph_attributes(node)
+        elif tag in ('td', 'th'):
+            for attribute in ('colspan', 'rowspan'):
+                value = node.get(attribute)
+                if value and value.isdigit():
+                    attributes += f' {attribute}="{value}"'
+        elif tag == 'table':
+            attributes = ' class="simple-table"'
+        content = html.escape(node.text or '')
+        for child in node:
+            content += render(child, in_table) + html.escape(child.tail or '')
+        if tag == 'p' and node.tag in ('P', 'FP') and not in_table:
+            content = f'<span class="legal-regulation__text">{content}</span>'
+        return f'<{tag}{attributes}>{content}</{tag}>'
+
+    body = [render(child) for child in element if child.tag != 'HEAD']
+    if not body:
+        raise ValueError(f'Section {section} has no text')
+    heading_soup = BeautifulSoup(ElementTree.tostring(heading, encoding='unicode'), 'html.parser')
+    # The inline sanitizer accepts HTML tag names; XML uses upper-case I/E.
+    for italic in heading_soup.find_all(['i', 'e']):
+        italic.name = 'em'
+    return section, {
+        'reserved': False,
+        'regulation': {
+            'no': section,
+            'heading': ecfr_html_inner_html(heading_soup.find('head')),
+            'heading_text': heading_text,
+            'body': body,
+            'paragraph_ids': paragraph_ids,
+            'issue_date': as_of,
+            'ecfr_url': (
+                f'https://www.ecfr.gov/on/{as_of}/title-11/section-{section}'
+                if as_of else f'https://www.ecfr.gov/current/title-11/section-{section}'
+            ),
+            'statutory_citations': extract_statutory_citations([
+                BeautifulSoup(heading_text + ''.join(body), 'html.parser'),
+            ]),
+        },
+    }

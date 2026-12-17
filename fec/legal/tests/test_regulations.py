@@ -6,7 +6,6 @@ from unittest import mock
 import pytest
 import requests
 from bs4 import BeautifulSoup
-from django.http import Http404
 from django.test import RequestFactory
 
 from data import api_caller, ecfr_caller
@@ -385,9 +384,20 @@ def test_reserved_404_and_upstream_failure_are_distinct(ecfr, status, expected):
 
 
 def test_unknown_regulation_is_404(ecfr):
-    ecfr.return_value = {'error': True, 'status_code': 404}
-    with pytest.raises(Http404):
-        regulations.regulation_page(RequestFactory().get('/'), '9999.999')
+    ecfr.return_value = {
+        'error': True, 'status_code': 404, 'error_message': 'eCFR unavailable',
+    }
+    request = RequestFactory().get('/?return_to=regulations-search&search=contributions&page=2')
+    response = regulations.regulation_page(request, '9999.999')
+    assert response.status_code == 404
+    soup = BeautifulSoup(response.content, 'html.parser')
+    assert soup.select_one('.legal-regulation .message__title').get_text(strip=True) == 'Regulation not found'
+    assert "We couldn't find 11 CFR 9999.999." in soup.get_text()
+    assert soup.find('a', string='Back to regulation search results')['href'] == (
+        '/legal/search/regulations/?search=contributions&page=2#results-regulations'
+    )
+    assert b'eCFR unavailable' not in response.content
+    assert not soup.select('.js-legal-search-no-results, #legal-citations')
 
 
 def test_browse_shows_regulation_parts(ecfr):
@@ -398,6 +408,9 @@ def test_browse_shows_regulation_parts(ecfr):
     assert b'Definitions' in response.content
     assert b'Privacy Act' in response.content
     assert b'class="tag__item"' not in response.content
+    soup = BeautifulSoup(response.content, 'html.parser')
+    assert not soup.select_one('#regulation-keyword-search fieldset').has_attr('disabled')
+    assert soup.find(id='regulation-keyword-unavailable') is None
 
 
 def test_reserved_part_ranges_are_unlinked_and_direct_urls_explain_reserved_status(ecfr, structure):
