@@ -120,10 +120,20 @@ def _request_timeout():
 
 
 def _request(url, params=None, headers=None):
+    from legal.ecfr_snapshot import snapshot_only
+
+    if snapshot_only():
+        return None
     start = time.monotonic()
     try:
         response = session.get(url, params=params, headers=headers, timeout=_request_timeout())
-        logger.info("eCFR: %s (%dms)", response.url, (time.monotonic() - start) * 1000)
+        logger.info(
+            'eCFR: %s status=%s content_type=%s (%dms)',
+            response.url, response.status_code, response.headers.get('Content-Type'),
+            (time.monotonic() - start) * 1000,
+        )
+        if not response.ok:
+            logger.warning('eCFR returned HTTP %s for %s', response.status_code, url)
         if 'unblock.federalregister.gov' in response.url:
             logger.warning("eCFR returned an access interstitial for %s", url)
             return None
@@ -183,15 +193,27 @@ def fetch_ecfr_data(query, date="current", limit=20, page=1):
 
 
 def fetch_ecfr_structure(date="current", title=11):
+    from legal.ecfr_snapshot import snapshot_structure
+
     url = f"{ECFR_BASE_URL}{ECFR_STRUCTURE_PATH.format(date=date, title=title)}"
-    return _fetch_json(
+    error_response = {
+        'children': [],
+        'error': True,
+        'error_message': ECFR_STRUCTURE_ERROR_MESSAGE,
+    }
+    response = _fetch_json(
         url,
-        error_response={
-            "children": [],
-            "error": True,
-            "error_message": ECFR_STRUCTURE_ERROR_MESSAGE,
-        },
+        error_response=error_response,
     )
+    if (
+        not isinstance(response, dict)
+        or response.get('identifier') != str(title)
+        or not isinstance(response.get('children'), list)
+    ):
+        response = error_response
+    if response.get('error') and title == 11:
+        return snapshot_structure(date) or response
+    return response
 
 
 def fetch_ecfr_titles():
@@ -221,6 +243,8 @@ def get_ecfr_title_issue_date(title=11):
 
 def fetch_ecfr_section_html(section, title=11):
     """Fetch the canonical reader page used for the regulation text."""
+    from legal.ecfr_snapshot import snapshot_section
+
     # eCFR's reader URL includes the section's part and, where applicable, subpart.
     part = section.split('.', 1)[0]
     path = ECFR_SECTION_HTML_PATH.format(
@@ -230,7 +254,7 @@ def fetch_ecfr_section_html(section, title=11):
         subpart=_section_subpart(section),
     )
     url = f"{ECFR_BASE_URL}{path}"
-    return _fetch_text(
+    response = _fetch_text(
         url,
         headers={
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -243,6 +267,10 @@ def fetch_ecfr_section_html(section, title=11):
             "error_message": ECFR_SECTION_ERROR_MESSAGE,
         },
     )
+    # # Use saved text when eCFR is unavailable, but keep a confirmed "not found" response.
+    if response.get('error') and response.get('status_code') != 404 and title == 11:
+        return snapshot_section(section) or response
+    return response
 
 
 def fetch_ecfr_versions(section, date=None, title=11):

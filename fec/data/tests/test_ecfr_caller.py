@@ -1,10 +1,17 @@
 import unittest
 from unittest import mock
 
+from django.test import override_settings
+
 from data import api_caller, ecfr_caller
 
 
 class TestEcfrCaller(unittest.TestCase):
+    def setUp(self):
+        configuration = override_settings(ECFR_SNAPSHOT_ONLY=False, ECFR_SNAPSHOT_URL='')
+        configuration.enable()
+        self.addCleanup(configuration.disable)
+
     @mock.patch.object(ecfr_caller.session, 'get')
     def test_json_and_access_interstitial_failures_are_not_empty_results(self, get):
         for url in ('https://www.ecfr.gov/api/search/v1/results', 'https://unblock.federalregister.gov/'):

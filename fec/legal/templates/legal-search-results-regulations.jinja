@@ -1,6 +1,7 @@
 {% extends "layouts/legal-doc-search-results.jinja" %}
 {% import 'macros/legal.jinja' as legal %}
 {% set document_type_display_name = 'Title 11 regulations' %}
+{% set keyword_unavailable = ecfr_snapshot or hierarchy_error or (regulations_api_error and not citation_lookup) %}
 
 {% block header %}
 <header class="page-header slab slab--primary">
@@ -28,7 +29,15 @@
     </div>
     <form id="regulation-keyword-search" data-search-method="search" action="/data/legal/search/regulations/">
       <input type="hidden" name="search_type" value="regulations">
-      {{ legal.keyword_search(result_type, query, name='Regulation keyword', error_message=legal_search_error if legal_search_error and 'search' in legal_search_error_fields|default([]) else None) }}
+      {% if keyword_unavailable %}
+        <div id="regulation-keyword-unavailable" class="message message--info" role="status">
+          <p>Keyword search is temporarily unavailable because live eCFR data cannot be retrieved. Try an AO or MUR number instead.</p>
+        </div>
+      {% endif %}
+      <fieldset class="u-no-padding u-no-border"{% if keyword_unavailable %} disabled aria-describedby="regulation-keyword-unavailable"{% endif %}>
+        <legend class="u-visually-hidden">Keyword search</legend>
+        {{ legal.keyword_search(result_type, query, name='Regulation keyword', error_message=legal_search_error if legal_search_error and 'search' in legal_search_error_fields|default([]) else None) }}
+      </fieldset>
     </form>
     <form id="regulation-ao-search" data-search-method="ao_number" action="/data/legal/search/regulations/">
       <input type="hidden" name="search_type" value="regulations">
@@ -59,9 +68,11 @@
 {% endblock %}
 
 {% block message %}
+{% include 'partials/legal-ecfr-snapshot-notice.jinja' %}
 {% if regulations_api_error %}
   <div class="message message--error" role="alert">
     <p>{{ regulations_api_error }}</p>
+    <p><a href="/legal/search/regulations/">Browse regulation sections</a> or <a href="https://www.ecfr.gov/current/title-11">Go to Title 11 on eCFR</a>.</p>
   </div>
 {% endif %}
 {% include 'partials/legal-filter-tags.jinja' %}
