@@ -282,6 +282,10 @@ FecFileEligibility.prototype.buildInnerComponents = function() {
       plansToAllocate: {
         type: String,
         required: false
+      },
+      plansToBecomeAuthorized: {
+        type: String,
+        required: false
       }
     },
     template: `
@@ -465,6 +469,7 @@ FecFileEligibility.prototype.initMainComponent = function() {
         :is-registered="isRegistered"
         :has-filed="hasFiled"
         :plans-to-allocate="plansToAllocate"
+        :plans-to-become-authorized="plansToBecomeAuthorized"
         @button-click="handleButtonClick"
         @question-input="handleQuestionInput"
         @help-i-click="toggleHelp"
@@ -542,6 +547,7 @@ FecFileEligibility.prototype.initMainComponent = function() {
         this.isRegistered = undefined;
         this.hasFiled = undefined;
         this.plansToAllocate = undefined;
+        this.plansToBecomeAuthorized = undefined;
         this.showHelp = false;
         // Set all the frames to not viewed (for breadcrumbs and Next button)
         this.frames.forEach(frame => {frame.viewed = false;});
@@ -633,6 +639,7 @@ const fullData = {
   isRegistered: undefined, // bool
   hasFiled: undefined, // bool
   plansToAllocate: undefined, // bool
+  plansToBecomeAuthorized: undefined, // bool
   helpTitle: '',
   helpContent: '',
   helpPointerY: 0,
@@ -693,7 +700,7 @@ const fullData = {
         },
         { type: 'clear' },
         {
-          label: 'No, this committee is not\u00A0authorized',
+          label: 'No, this committee is not authorized by a\u00A0candidate',
           type: 'radio',
           vModel: 'isAuthorizedCommittee',
           value: 'false',
@@ -893,6 +900,55 @@ const fullData = {
           vModel: 'plansToAllocate',
           value: 'false',
           breadCrumbText: 'No plans to allocate',
+          helpTitle: '',
+          help: '',
+          roadblockContent: ''
+        }
+      ],
+      viewed: false
+    },
+    {
+      navLabel: '',
+      title: 'Does your committee anticipate converting to a committee authorized by a federal candidate in the\u00A0future?',
+      title_example: '',
+      helpTitle: 'What is an authorized committee?',
+      help: `<p><strong>An authorized committee</strong> is a political committee that has been authorized by a candidate to
+      accept contributions or make expenditures on his or her behalf, or one that accepts contributions or makes
+      expenditures on behalf of a candidate and has not been disavowed by the candidate.</p><em>Example: Friends of
+      John McCain&nbsp;Inc</em>`,
+      questions: [
+        { type: 'clear' },
+        {
+          label: 'Yes, my committee plans on converting to an authorized committee in the future.',
+          type: 'radio',
+          vModel: 'plansToBecomeAuthorized',
+          value: 'true',
+          breadCrumbText: 'Plans to convert to an authorized committee',
+          class: 'is_roadblock',
+          helpTitle: '',
+          help: '',
+          roadblockContent: `
+            <div class="indented">
+              <p><strong>At this time, FECfile+ does not include functionality that allows committees to convert to \
+              filing on a different form type.</strong> If your committee anticipates needing to file on the Form 3 \
+              or Form 3P in the future, we recommend using the original FECFile desktop platform, or a third-party \
+              service to meet reporting obligations.</p>
+              <div class="buttons-lockup">
+                <a class="button--cta"
+                  href="https://www.fec.gov/help-candidates-and-committees/filing-reports/fecfile-software/">
+                  Get FECFile desktop</a>
+                <a class="button--alt"
+                  href="https://efilingapps.fec.gov/registration/softwarelogs.htm">List of other filing software</a>
+              </div>
+            </div>`
+        },
+        { type: 'clear' },
+        {
+          label: 'No, my committee does not plan on converting to an authorized committee in the future.',
+          type: 'radio',
+          vModel: 'plansToBecomeAuthorized',
+          value: 'false',
+          breadCrumbText: 'No plans to convert to an authorized committee',
           helpTitle: '',
           help: '',
           roadblockContent: ''
