@@ -101,7 +101,7 @@ PartyMoneyBars.prototype.applyNewData = function(newValObj) {
       this.totalElm.textContent = compactCurrencyLongName(newValObj.total);
       this.totalElm.dataset.totalValue = newValObj.total;
     } else {
-      // TODO Handle if we have a total element but didn't get a new value for it
+      this.totalElm.textContent = compactCurrency(0, true);
     }
   }
 

@@ -1,4 +1,5 @@
 $colorBgDark: #112e51;
+$colorBgNeutral:#f1f1f1;
 $colorBgLight: #fff;
 $colorElementBordersOnLight: #aeb0b5;
 $colorTextOnDark: #fff;
@@ -6,7 +7,7 @@ $colorTextOnLight: #212121;
 $colorBarDef: #5b616b;
 $colorBarDem: #21adf7;
 $colorBarRep: #da3c18;
-$colorBarExp: #36bdbb;
+$colorBarExp: #5b616b;
 $colorBarOtherOnDark: #d6d7d9;
 $colorBorderBottom: #e8e8e8;
 $fontFamilyMonospace: 'fec_currency_mono', 'karla', sans-serif;
@@ -118,7 +119,7 @@ $fontWeightBold: 700;
       // note#1: * Chrome and Sass don't agree on these rules when they're combined to single entries:
       &::-webkit-meter-bar {
         // note#1
-        background: transparent;
+        background: $colorBgNeutral;
         transition: all 1s;
       }
       &::-moz-meter-bar {
@@ -442,7 +443,8 @@ $fontWeightBold: 700;
   }
 
   ::-webkit-meter-bar {
-    margin-top: 2.7rem !important
+    margin-top: 2.7rem !important;
+    background: $colorBgNeutral;
   }
 
   ::-webkit-meter-optimum-value {
