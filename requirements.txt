@@ -2,7 +2,7 @@ Django==5.2.20
 cfenv==0.5.2
 dj-database-url==0.4.2
 django-libsass==0.7
-gunicorn==23.0.0
+gunicorn==27.0.1
 gevent==25.5.1
 psycopg[pool]==3.1.20
 requests==2.32.4
