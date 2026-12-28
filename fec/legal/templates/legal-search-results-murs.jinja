@@ -322,7 +322,7 @@
   {# super loads scripts from parent #}
   {{ super() }}
   <script>
-  let sort_val = "{{ sort | safe }}"
+  let sort_val = "{{ sort }}"
   // The case_no column, header-cell
   let sort_btn = document.getElementById('js-sort-mur')
 
