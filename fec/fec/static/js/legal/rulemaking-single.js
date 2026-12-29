@@ -35,9 +35,6 @@ RulemakingSingle.prototype.init = function() {
     const doc_id = new URL(window.location).searchParams.get('doc_id') || false;
     if (doc_id) updateSelectedDocIndicator(doc_id);
   });
-  window.addEventListener('pushstate', () => {
-    console.log('pushstate');
-  });
 };
 
 /**
