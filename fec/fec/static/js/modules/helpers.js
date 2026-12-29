@@ -164,6 +164,53 @@ export function dollar(value) {
   }
 }
 
+export const compactCurrency = (value) => {
+  const absValue = Math.abs(value);
+
+  // Choose fraction digits dynamically based on size
+  // Millions get 1 decimal place; everything else (thousands, hundreds) gets 0
+  const fractionDigits = absValue >= 1_000_000 ? 1 : 0;
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    compactDisplay: 'long',
+    maximumFractionDigits: fractionDigits
+  }).format(value).toLowerCase();
+};
+
+Handlebars.registerHelper('compactCurrency', compactCurrency);
+
+const currencySymbol =
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  })
+    .formatToParts(0)
+    .find((part) => part.type === 'currency')?.value ?? '$';
+
+export const compactCurrencyLongName = (value) => {
+  const absValue = Math.abs(value);
+  const sign = value < 0 ? '-' : '';
+
+  // Choose fraction digits dynamically based on size
+  // Millions get 1 decimal place; everything else (thousands, hundreds) gets 0
+  const fractionDigits = absValue >= 1_000_000 ? 1 : 0;
+
+  const formattedNumber = new Intl.NumberFormat('en-US', {
+    notation: 'compact',
+    compactDisplay: 'long',
+    maximumFractionDigits: fractionDigits
+  })
+    .format(absValue)
+    .toLowerCase();
+
+  return `${sign}${currencySymbol}${formattedNumber}`;
+};
+
+Handlebars.registerHelper('compactCurrencyLongName', compactCurrencyLongName);
+
 export const numberFormatter = function(number) {
   return numeral(number).format('0,0');
 };
