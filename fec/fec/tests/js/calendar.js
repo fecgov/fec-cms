@@ -209,7 +209,7 @@ describe('calendar', function() {
       this.calendar.handleEventClick({}, { target: target });
       expect(calendarTooltip.CalendarTooltip).to.have.been.called;
     });
-    
+
     it('does not make a tooltip if there is one', function() {
       var target = '<a><span class="fc-content"></span></a><div class="tooltip"></div>';
       this.calendar.handleEventClick({}, { target: target });
