@@ -30,6 +30,7 @@ class AddSecureHeaders(MiddlewareMixin):
                 "'self'",
                 "*.fec.gov",
                 "*.app.cloud.gov",
+                "https://dap.digitalgov.gov",
                 "https://www.google-analytics.com",
                 "https://www.google.com/recaptcha/",
             ],
