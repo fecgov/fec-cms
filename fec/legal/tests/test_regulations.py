@@ -361,6 +361,95 @@ def test_reserved_history_prioritizes_reserved_status_over_later_removed_record(
     assert 'Removed' in collapsed[0].get_text()
 
 
+def test_same_year_history_shows_last_table_document_and_collapses_prior_status(ecfr, section_html):
+    ecfr.return_value = {'text': section_html.replace('100.6', '110.14')}
+    response = regulations.regulation_page(RequestFactory().get('/'), '110.14')
+    record = BeautifulSoup(response.content, 'html.parser').find(id='historical-ej-110-14-g-2')
+    subject = record.select_one('.legal-history-preview__subject')
+    visible = subject.select(':scope > ul > li a')
+    assert [link['href'] for link in visible] == [
+        'https://sers.fec.gov/fosers/showpdf.htm?docid=311387',
+    ]
+    assert not subject.select(':scope > ul > .legal-history-preview__status')
+    earlier = subject.select_one('details')
+    assert '2 earlier E&Js' in earlier.summary.get_text(' ', strip=True)
+    assert [link['href'] for link in earlier.select('ul a')] == [
+        'https://sers.fec.gov/fosers/showpdf.htm?docid=317825',
+        'https://sers.fec.gov/fosers/showpdf.htm?docid=317825',
+    ]
+    assert 'Deleted' in earlier.select_one('.legal-history-preview__status').get_text()
+
+
+@pytest.mark.parametrize('status_label', ['Deleted', 'Removed', 'Removed as supplanted'])
+@pytest.mark.parametrize('status_is_latest', [False, True])
+def test_history_uses_same_year_table_order_for_removal_status(
+    ecfr, section_html, status_is_latest, status_label
+):
+    events = [
+        {'year': 2014, 'subject': status_label, 'source_url': 'https://www.fec.gov/status.pdf'},
+        {'year': 2014, 'subject': 'Reporting', 'source_url': 'https://www.fec.gov/reporting.pdf'},
+    ]
+    if status_is_latest:
+        events.reverse()
+    ecfr.return_value = {'text': section_html}
+    with mock.patch('legal.regulation_history.load_regulation_history', return_value={
+        'events': [
+            {'year': 1986, 'subject': 'Prior subject', 'source_url': 'https://www.fec.gov/prior.pdf'},
+        ] + events,
+        'conversions': [],
+    }):
+        response = regulations.regulation_page(RequestFactory().get('/'), '100.6')
+    record = BeautifulSoup(response.content, 'html.parser').find(id='historical-ej-100-6')
+    subject = record.select_one('.legal-history-preview__subject')
+    assert subject.h4.get_text(strip=True) == 'Reporting'
+    assert record.select_one('.legal-history-preview__citation-status') is None
+    assert [link['href'] for link in subject.select(':scope > ul > li a')] == [events[-1]['source_url']]
+    assert [link['href'] for link in subject.select('details ul a')] == [events[0]['source_url']]
+    assert bool(subject.select(':scope > ul > .legal-history-preview__status')) == status_is_latest
+    assert bool(subject.select('details .legal-history-preview__status')) != status_is_latest
+
+
+@pytest.mark.parametrize(('section', 'subsection', 'label', 'status'), [
+    ('7.3', '', 'Interpretation and guidance', 'Removed as supplanted'),
+    ('7.7', '', 'Prohibition against making complaints and investigations public', 'Removed as supplanted'),
+    ('7.8', '', 'Ex parte communications in enforcement actions', 'Removed as supplanted'),
+    ('7.8', '(e)', 'Additional rules on ex parte communications', 'Removed'),
+])
+def test_same_year_status_collapses_with_its_subject(ecfr, section_html, section, subsection, label, status):
+    ecfr.return_value = {'text': section_html.replace('100.6', section)}
+    response = regulations.regulation_page(RequestFactory().get('/'), section)
+    anchor = 'historical-ej-' + (section + subsection).replace('.', '-').replace('(', '-').rstrip(')')
+    record = BeautifulSoup(response.content, 'html.parser').find(id=anchor)
+    subject = next(
+        item for item in record.select('.legal-history-preview__subject')
+        if item.h4 and item.h4.get_text(strip=True) == label
+    )
+    visible = subject.select(':scope > ul > li')
+    assert len(visible) == 1
+    assert visible[0].a.get_text(strip=True).startswith('2011')
+    assert 'legal-history-preview__status' not in visible[0].get('class', [])
+    earlier = subject.select_one('details')
+    assert '1 earlier E&J' in earlier.summary.get_text(' ', strip=True)
+    collapsed = earlier.select('ul > li')
+    assert len(collapsed) == 1
+    assert collapsed[0].a.get_text(strip=True).startswith('2011')
+    assert collapsed[0].span.get_text(strip=True) == status
+    assert record.select_one('.legal-history-preview__citation-status') is None
+
+
+@pytest.mark.parametrize('subsection', ['a', 'b', 'c', 'd'])
+def test_7_8_subsection_removal_stays_visible_without_same_year_subject(ecfr, section_html, subsection):
+    ecfr.return_value = {'text': section_html.replace('100.6', '7.8')}
+    response = regulations.regulation_page(RequestFactory().get('/'), '7.8')
+    record = BeautifulSoup(response.content, 'html.parser').find(id=f'historical-ej-7-8-{subsection}')
+    subject = record.select_one('.legal-history-preview__subject')
+    visible = subject.select(':scope > ul > li')
+    assert len(visible) == 1
+    assert visible[0].a.get_text(strip=True).startswith('2011')
+    assert visible[0].span.get_text(strip=True) == 'Removed'
+    assert subject.select_one('details ul a').get_text(strip=True).startswith('1986')
+
+
 def test_shared_removal_status_is_not_assigned_to_one_subject(ecfr):
     response = regulations.regulation_page(RequestFactory().get('/'), '100.7')
     record = BeautifulSoup(response.content, 'html.parser').find(id='historical-ej-100-7')

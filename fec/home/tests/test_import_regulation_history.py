@@ -69,6 +69,29 @@ class TestImportRegulationHistory(unittest.TestCase):
             </table>''', 'https://www.fec.gov/index/')
         self.assertEqual([event['subject'] for event in events], ['Treasurer', 'Records'])
 
+    def test_merge_preserves_same_year_table_order_instead_of_sorting_urls(self):
+        events = parse_citation_index('''<table>
+            <tr><td>110.14</td><td>(g)(2)</td><td>Deleted</td>
+                <td><a href="/z.pdf">2014</a></td></tr>
+            <tr><td>-</td><td>-</td><td>Reporting by delegate committee</td>
+                <td><a href="/z.pdf">2014</a></td></tr>
+            <tr><td>-</td><td>-</td><td>-</td>
+                <td><a href="/a.pdf">2014</a></td></tr>
+            </table>''', 'https://www.fec.gov/index/')
+        for event in events:
+            event.pop('section')
+
+        history = importer.merge_history({'110.14': events})
+
+        self.assertEqual(
+            [(event['subject'], event['source_url']) for event in history['110.14']['events']],
+            [
+                ('Deleted', 'https://www.fec.gov/z.pdf'),
+                ('Reporting by delegate committee', 'https://www.fec.gov/z.pdf'),
+                ('Reporting by delegate committee', 'https://www.fec.gov/a.pdf'),
+            ],
+        )
+
     def test_no_ej_annotation_preserves_subsection_case(self):
         conversions = parse_conversion_table('''<table>
             <tr><td>100.82</td><td>(e)(2)(i)</td>
