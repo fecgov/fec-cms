@@ -29,6 +29,12 @@ RulemakingSingle.prototype.init = function() {
   sortableColumns.forEach(th => {
     th.addEventListener('click', this.handleSortableThClick.bind(this));
   });
+
+  // Listen for history.back to update the selected-file indicator
+  window.addEventListener('popstate', () => {
+    const doc_id = new URL(window.location).searchParams.get('doc_id') || false;
+    if (doc_id) updateSelectedDocIndicator(doc_id);
+  });
 };
 
 /**
@@ -51,16 +57,6 @@ RulemakingSingle.prototype.handlePdfLinkClick = function(e) {
  * @param {HTMLElement} clickedEl
  */
 function openEmbeddedPdf(clickedEl) {
-  // Unselect the current row(s)
-  const currentRow = document.querySelectorAll('tr.row-active');
-  currentRow.forEach(row => { row.classList.remove('row-active'); });
-  // Select the new row(s)
-  const doc_id = clickedEl.dataset.doc_id;
-  const sharedLinks = document.querySelectorAll(`.embed-pdf[data-doc_id="${doc_id}"]`);
-  sharedLinks.forEach(link => {
-    const parentRow = link.closest('tr');
-    parentRow.classList.add('row-active');
-  });
   // Find the URL
   const url = clickedEl.href;
   let urlText = url.replaceAll('/', '<wbr>/<wbr>'); // To tell the page we want to break around slashes
@@ -75,7 +71,7 @@ function openEmbeddedPdf(clickedEl) {
 
   if (pdfViewerObj) {
     // Reset any error state from previous failed load
-    // by removing the data attribute and reseting to empty.
+    // by removing the data attribute and resetting to empty.
     // Using requestAnimationFrame() ensures that the browser doesn't
     // prematurely load the data url before emptying the previous.
     pdfViewerObj.removeAttribute('data');
@@ -89,8 +85,28 @@ function openEmbeddedPdf(clickedEl) {
 
   // Update this page's URL
   const thisUrl = new URL(location);
+  const doc_id = clickedEl.dataset.doc_id;
   thisUrl.searchParams.set('doc_id', doc_id);
   history.pushState({}, '', thisUrl);
+
+  // Update the visual indicator
+  updateSelectedDocIndicator(doc_id);
+}
+
+/**
+ * Moves the selected-row visual indicator by moving the row-active class to the appropriate <tr>(s)
+ * @param {string} doc_id - the selected document's doc_id
+ */
+function updateSelectedDocIndicator(doc_id) {
+  // Unselect the current row(s)
+  const activeRows = document.querySelectorAll('tr.row-active');
+  activeRows.forEach(row => { row.classList.remove('row-active'); });
+
+  const selectedLinks = document.querySelectorAll(`.embed-pdf[data-doc_id="${doc_id}"]`);
+  selectedLinks.forEach(link => {
+    const parentRow = link.closest('tr');
+    parentRow.classList.add('row-active');
+  });
 }
 
 /**
